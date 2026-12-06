@@ -26,7 +26,6 @@ Bu proje, donanım aydınlatma seçenekleri kısıtlı olan Rampage Plower K60 m
 
 ## 🖼️ Ekran Görüntüleri
 
-> Aşağıdaki görsel adlarını repoya yüklediğin ekran görüntülerinin dosya adlarıyla (örneğin `arayuz.png`, `muzik-ritim.png`, `tus-secici.png`) eşleştirmen yeterlidir.
 
 ### Arayüz Görünümü
 ![Arayüz Görünümü](<img width="1151" height="742" alt="image" src="https://github.com/user-attachments/assets/a9bc9d43-1f70-47a4-93a2-4d4491f9d1f3" />
