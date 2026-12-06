@@ -1,27 +1,45 @@
 # Rampage HID LED Protocol Analysis & Visualizer (PoC)
 
-Bu proje, standart aydınlatma modları kısıtlı olan Rampage mekanik klavyenin donanım haberleşmesini inceleyerek geliştirilmiş bir **Proof of Concept (Kavram Kanıtlama)** ve özel LED kontrol çalışmasıdır.
+Bu proje, donanım aydınlatma seçenekleri kısıtlı olan Rampage Plower K60 mekanik klavyenin HID haberleşmesini inceleyerek geliştirdiğim kişisel bir **Proof of Concept (Kavram Kanıtlama)** ve özel LED kontrol çalışmasıdır.
 
-> ⚠️ **Donanım & Uyumluluk Notu:** Bu araç genel bir son kullanıcı yazılımı değildir. `VID: 0x1A2C`, `PID: 0x6B5A` ve `0xFF01` (Vendor-defined HID Usage Page) parametreleri temel alınarak geliştirilmiştir. Farklı donanım revizyonlarında, anakart/USB kontrolcülerinde veya başka modellerde rapor tanımlayıcıları (Report ID) farklılık gösterebileceği için her sistemde doğrudan çalışmayabilir.
+> ⚠️ **Donanım & Uyumluluk Notu:** Bu çalışma genel bir son kullanıcı yazılımı değildir. `VID: 0x1A2C`, `PID: 0x6B5A` ve `0xFF01` (Vendor-defined HID Usage Page) parametreleri baz alınarak geliştirilmiştir. Farklı donanım revizyonlarında veya başka klavyelerde rapor yapıları farklı olabileceği için her sistemde doğrudan çalışmayabilir.
 
 ---
 
-## 🛠️ Teknik Yaklaşım & Nasıl Çalışır?
+## 🎛️ Özelliklerin Çalışma Mantığı
 
-* **HID Feature Report Enjeksiyonu:** Klavye donanımına Windows HID API (`hidapi`) üzerinden standart `0xFF01` veri kanalı kullanılarak ham aydınlatma kontrol paketleri (`[7, 1, 4, 4, 255...]` / `[7, 0, 0, 0...]`) gönderilir.
-* **Sinyal & Ritim Ayrıştırma:** Windows WASAPI (`pycaw`) ile ses çıkışı analiz edilir; transient (ani vuruş) ve zarf takip algoritmalarıyla düşük gecikmeli tepki üretilir.
-* **Süreç İzolasyonu:** İsteğe bağlı olarak genel sistem sesi yerine yalnızca hedeflenen ses oturumu (örn: `spotify.exe`) taranarak arka plan parazitleri filtrelenir.
-* **Girdi Entegrasyonu:** `pynput` kütüphanesi; donanıma basılan seçili tuşlarda (WASD/Space vb.) tepkisel ışık patlatmak, hareketsizlik süresinde donanımı uykuya almak ve global makro kısayolları (`Ctrl + Alt`) yakalamak amacıyla yerel olarak kullanılmıştır (herhangi bir loglama/veri kaydı yapılmaz).
+* **Tepkisel Tuş (Reactive Key):** `pynput` klavye dinleyicisi üzerinden seçilen tuşlara (örneğin `WASD` ve `SPACE` veya %60 düzendeki diğer tuşlar) basıldığında klavye ışığında anlık flaş tetikler. Flaş süresi kaydırıcı ile milisaniye/saniye bazında ayarlanabilir; hiçbir tuş girdisi kaydedilmez veya loglanmaz.
+* **Net Bass / Vokal / Tiz Modları:** Windows WASAPI (`pycaw`) üzerinden okunan ses tepe değeri ve anlık değişim hızı (delta) işlenerek farklı karakterlerde tepki üretilir:
+  * **Net Bass:** Ani ses sıçramalarını ve sert vuruşları hızlı yakalayıp vuruş bittiğinde kademeli sönümlenen tepki üretir.
+  * **Vokal:** Orta yoğunluktaki ses zarfını daha dengeli ve akıcı şekilde takip eder.
+  * **Net Tiz:** Ses seviyesindeki hızlı kıpırtıları ve keskin değişimleri öne çıkarır.
+  * **Uygulama Filtresi:** İsteğe bağlı olarak tüm sistem sesi yerine yalnızca hedeflenen uygulama oturumunu (örneğin `spotify.exe`) dinleyerek diğer uygulamaların seslerini dışarıda bırakır.
+* **32 Adımlı Ritim Oluşturma:** 32 adımlık sıralı matris üzerinden istenen adımlar aktif/pasif olarak işaretlenir, özel bir isimle kaydedilir ve dinamik efekt listesine eklenerek hız çarpanıyla döngüsel olarak oynatılır.
 
 ---
 
 ## 📂 Proje Yapısı
 
-* `rampage_led_studio_v4.py` — HID haberleşmesi (`0xFF01`), WASAPI ses analizi ve arayüz mantığını içeren kaynak kod. *(Çalıştırıldığında özel desenler ve profiller için yerel JSON dosyaları otomatik oluşturulur.)*
+* `rampage_led_studio_v4.py` — HID (`0xFF01`) paket gönderimi, WASAPI ses analizi, tepkisel tuş/ritim mantığı ve arayüz kodunu içeren ana dosya *(profil ve özel desen kayıtları çalıştırıldığında yerel JSON dosyalarına yazılır)*.
 
 ---
 
-<img width="1148" height="762" alt="image" src="https://github.com/user-attachments/assets/32363912-e969-4922-8599-6c85910410d6" />
+## 🖼️ Ekran Görüntüleri
+
+> Aşağıdaki görsel adlarını repoya yüklediğin ekran görüntülerinin dosya adlarıyla (örneğin `arayuz.png`, `muzik-ritim.png`, `tus-secici.png`) eşleştirmen yeterlidir.
+
+### Arayüz Görünümü
+![Arayüz Görünümü](<img width="1151" height="742" alt="image" src="https://github.com/user-attachments/assets/a9bc9d43-1f70-47a4-93a2-4d4491f9d1f3" />
+)
+
+### Müzik Senkronu, Tepkisel Tuş & Ritim Tasarımcısı
+![Müzik ve Ritim Ayarları](<img width="1148" height="762" alt="image" src="https://github.com/user-attachments/assets/32363912-e969-4922-8599-6c85910410d6" />
+
+![Tuş Seçici ve Ritim Matrisi](<img width="1151" height="749" alt="image" src="https://github.com/user-attachments/assets/0028d120-7b6a-4e08-ade5-83667ad40044" />
+<img width="1141" height="742" alt="image" src="https://github.com/user-attachments/assets/9cc27178-0dba-4700-a6b8-dcca532d60d9" />
+)
+
+---
 
 
 *Geliştirici: Pievi*
