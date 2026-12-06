@@ -28,7 +28,8 @@ Bu proje, donanım aydınlatma seçenekleri kısıtlı olan Rampage Plower K60 m
 
 
 ### Arayüz Görünümü
-![Arayüz Görünümü]
+![Arayüz Görünümü](<img width="1151" height="742" alt="Ekran görüntüsü 2026-12-07 022256" src="https://github.com/user-attachments/assets/dfb2f734-5d4c-4c46-8ea9-92f2897cb330" />
+
 
 )
 
