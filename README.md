@@ -17,8 +17,9 @@ Bu proje, standart aydınlatma modları kısıtlı olan Rampage mekanik klavyeni
 
 ## 📂 Proje Yapısı
 
-* `rampage_led_studio_v4.py` — HID haberleşmesi, WASAPI ses analizi ve arayüz mantığını içeren kaynak kod.
-* `animasyonlar_v4.json` / `profiller_v5.json` — Kaydedilen kullanıcı örüntüleri ve yapılandırma profilleri.
+## 📂 Proje Yapısı
+
+* `rampage_led_studio_v4.py` — HID haberleşmesi (`0xFF01`), WASAPI ses analizi ve arayüz mantığını içeren kaynak kod. *(Çalıştırıldığında özel desenler ve profiller için yerel JSON dosyaları otomatik oluşturulur.)*
 
 ---
 
