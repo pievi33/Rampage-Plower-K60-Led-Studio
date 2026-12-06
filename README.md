@@ -1,34 +1,25 @@
-# Rampage LED Studio
+# Rampage HID LED Protocol Analysis & Visualizer (PoC)
 
-Rampage mekanik klavyeler için HID tabanlı, müzik ve ses dalgasıyla anlık senkronize çalışan açık kaynaklı LED kontrol stüdyosu.
+Bu proje, standart aydınlatma modları kısıtlı olan Rampage mekanik klavyenin donanım haberleşmesini inceleyerek geliştirilmiş bir **Proof of Concept (Kavram Kanıtlama)** ve özel LED kontrol çalışmasıdır.
 
-Dahili aydınlatma modları sınırlı olan klavyelere masaüstü üzerinden gelişmiş dinamik efektler ve düşük gecikmeli ses senkronizasyonu kazandırmak amacıyla Python ile geliştirilmiştir.
-
----
-
-## ⚡ Özellikler
-
-* **Anlık Müzik & Ritim Senkronu:** WASAPI arayüzü ile sistem sesini mikrosaniye düzeyinde analiz eder; anlık vuruşlarda (kick/bass), vokallerde veya tizlerde ışık şiddetini ve ritmini kontrol eder.
-* **Uygulama Filtresi (App Isolation):** Yalnızca seçilen uygulamanın (örn. `spotify.exe`) sesini dinler; arka plandaki oyun veya tarayıcı seslerini filtreler.
-* **18+ Dinamik Efekt:** Sinematik Nefes (Soft-PWM), Kuzey Işıkları, Mum Işığı, Neon Pulse, Süpernova, Matrix Yağmuru ve F1 Start Işıkları gibi akıcı geçiş modları.
-* **Tepkisel Tuş Haritası:** Belirlenen tuş kombinasyonlarına (WASD, Space, vb.) basıldığında anlık flaş ve geri sönümleme tepkisi.
-* **Global Kısayollar:** Oyun veya tam ekran uygulamalardan çıkmadan klavye modunu (`Ctrl + Alt + 1/2/3/4/0`) ve parlaklığı değiştirme.
-* **Mors Alfabesi Yazdırıcı:** Girilen metinleri klavye ışığıyla Mors koduna dönüştürerek oynatma.
-* **Profil Yönetimi & Uyku Modu:** Farklı ortamlar için ayar profilleri kaydetme ve hareketsizlik süresinde otomatik uykuya geçme.
-* **Sistem Tepsisi (Tray):** Arka planda kaynak tüketmeden çalışabilme ve tek tıkla mod geçişi.
+> ⚠️ **Donanım & Uyumluluk Notu:** Bu araç genel bir son kullanıcı yazılımı değildir. `VID: 0x1A2C`, `PID: 0x6B5A` ve `0xFF01` (Vendor-defined HID Usage Page) parametreleri temel alınarak geliştirilmiştir. Farklı donanım revizyonlarında, anakart/USB kontrolcülerinde veya başka modellerde rapor tanımlayıcıları (Report ID) farklılık gösterebileceği için her sistemde doğrudan çalışmayabilir.
 
 ---
 
-## 🛡️ Güvenlik ve Donanım Notu
+## 🛠️ Teknik Yaklaşım & Nasıl Çalışır?
 
-* **Tuş Dinleme (pynput):** Kod içerisindeki klavye dinleyicisi yalnızca *Tepkisel Tuş* modunda seçili tuşlara basıldığında flaş patlatmak, hareketsizlik süresinde uyku moduna geçmek ve *Ctrl+Alt* kısayollarını yakalamak için kullanılır. **Hiçbir tuş kaydı veya loglama yapılmaz.**
-* **HID İletişimi:** Klavye üzerindeki entegreye voltaj/donanım zorlaması yapılmaz; cihazın standart `0xFF01` kontrol raporları kullanılır.
+* **HID Feature Report Enjeksiyonu:** Klavye donanımına Windows HID API (`hidapi`) üzerinden standart `0xFF01` veri kanalı kullanılarak ham aydınlatma kontrol paketleri (`[7, 1, 4, 4, 255...]` / `[7, 0, 0, 0...]`) gönderilir.
+* **Sinyal & Ritim Ayrıştırma:** Windows WASAPI (`pycaw`) ile ses çıkışı analiz edilir; transient (ani vuruş) ve zarf takip algoritmalarıyla düşük gecikmeli tepki üretilir.
+* **Süreç İzolasyonu:** İsteğe bağlı olarak genel sistem sesi yerine yalnızca hedeflenen ses oturumu (örn: `spotify.exe`) taranarak arka plan parazitleri filtrelenir.
+* **Girdi Entegrasyonu:** `pynput` kütüphanesi; donanıma basılan seçili tuşlarda (WASD/Space vb.) tepkisel ışık patlatmak, hareketsizlik süresinde donanımı uykuya almak ve global makro kısayolları (`Ctrl + Alt`) yakalamak amacıyla yerel olarak kullanılmıştır (herhangi bir loglama/veri kaydı yapılmaz).
 
 ---
 
-## 🚀 Kurulum & Çalıştırma
+## 📂 Proje Yapısı
 
-Gerekli kütüphaneleri yükleyin:
+* `rampage_led_studio_v4.py` — HID haberleşmesi, WASAPI ses analizi ve arayüz mantığını içeren kaynak kod.
+* `animasyonlar_v4.json` / `profiller_v5.json` — Kaydedilen kullanıcı örüntüleri ve yapılandırma profilleri.
 
-```bash
-pip install hidapi customtkinter pillow pycaw pynput pystray
+---
+
+*Geliştirici: Pievi*
