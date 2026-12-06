@@ -21,4 +21,7 @@ Bu proje, standart aydınlatma modları kısıtlı olan Rampage mekanik klavyeni
 
 ---
 
+<img width="1148" height="762" alt="image" src="https://github.com/user-attachments/assets/32363912-e969-4922-8599-6c85910410d6" />
+
+
 *Geliştirici: Pievi*
